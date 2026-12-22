@@ -1,8 +1,13 @@
-from sklearn.linear_model import LinearRegression
+from pathlib import Path
+
 import numpy as np
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+
+from forecast import forecast_sales
+
+ROOT = Path(__file__).parents[1]
 
 # =========================================
 # PAGE CONFIG
@@ -17,7 +22,7 @@ st.set_page_config(
 # LOAD CSS
 # =========================================
 
-with open("frontend/style.css") as f:
+with open(ROOT / "frontend" / "style.css") as f:
     st.markdown(
         f"<style>{f.read()}</style>",
         unsafe_allow_html=True
@@ -37,10 +42,12 @@ st.markdown(
 # LOAD DATA
 # =========================================
 
-df = pd.read_csv(
-    "data/Superstore.csv",
-    encoding="latin1"
-)
+@st.cache_data
+def load_data():
+    return pd.read_csv(ROOT / "data" / "Superstore.csv", encoding="latin1")
+
+
+df = load_data()
 
 # =========================================
 # DATE CONVERSION
@@ -78,7 +85,11 @@ category = st.sidebar.multiselect(
 filtered_df = df[
     (df["Region"].isin(region)) &
     (df["Category"].isin(category))
-]
+].copy()
+
+if filtered_df.empty:
+    st.info("Choose at least one region and one category to see the dashboard.")
+    st.stop()
 
 # =========================================
 # KPI CALCULATIONS
@@ -341,75 +352,37 @@ st.download_button(
 
 st.markdown("## 🔮 Sales Forecasting")
 
-# Monthly Sales for Forecast
+forecast = forecast_sales(filtered_df)
 
-forecast_df = (
-    filtered_df.groupby("Month-Year")["Sales"]
-    .sum()
-    .reset_index()
-)
+if forecast is None:
+    st.info("A forecast needs at least 30 months of sales. Widen the filters to see one.")
+else:
+    fig_forecast = px.line(
+        forecast.table,
+        x="Month",
+        y="Sales",
+        color="Series",
+        title="Next 6 Months Sales Forecast",
+        markers=True
+    )
 
-# Create Index
+    fig_forecast.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)"
+    )
 
-forecast_df["Month_Index"] = np.arange(
-    len(forecast_df)
-)
+    st.plotly_chart(
+        fig_forecast,
+        width="stretch"
+    )
 
-# Features and Target
+    st.caption(
+        f"Checked on the last 6 months, which the model did not see: "
+        f"average error {forecast.model_error:.0%}, "
+        f"against {forecast.baseline_error:.0%} for simply repeating last year."
+    )
 
-X = forecast_df[["Month_Index"]]
-
-y = forecast_df["Sales"]
-
-# Train Model
-
-model = LinearRegression()
-
-model.fit(X, y)
-
-# Future Prediction
-
-future_index = np.arange(
-    len(forecast_df),
-    len(forecast_df) + 6
-).reshape(-1, 1)
-
-future_sales = model.predict(
-    future_index
-)
-
-# Future Months
-
-future_months = [
-    f"Future {i}"
-    for i in range(1, 7)
-]
-
-forecast_future = pd.DataFrame({
-    "Month": future_months,
-    "Forecast Sales": future_sales
-})
-
-# Forecast Chart
-
-fig_forecast = px.line(
-    forecast_future,
-    x="Month",
-    y="Forecast Sales",
-    title="Next 6 Months Sales Forecast",
-    markers=True
-)
-
-fig_forecast.update_layout(
-    template="plotly_dark",
-    paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="rgba(0,0,0,0)"
-)
-
-st.plotly_chart(
-    fig_forecast,
-    width="stretch"
-)
 # =========================================
 # CHAT WITH YOUR DATA
 # =========================================
@@ -417,7 +390,7 @@ st.plotly_chart(
 st.markdown("## 🤖 Chat With Your Data")
 
 user_question = st.text_input(
-    "Ask a business question",
+    "Ask about total sales, profit, orders or customers, the top category or region, or the highest month",
     key="chat_input"
 )
 
