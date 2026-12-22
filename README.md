@@ -4,6 +4,8 @@
 
 A Streamlit dashboard that turns four years of retail orders into KPIs, trends and a sales forecast that reports its own error.
 
+**[Open the live demo](https://ai-business-intelligence-copilot-it4srdbbfuhpgm2kgda6pm.streamlit.app/)**. It sleeps when unused: if you see "Zzzz", press the blue button and wait about a minute.
+
 ![Dashboard](screenshots/ss1.png)
 
 ## What the data says
