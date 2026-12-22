@@ -7,7 +7,7 @@ import numpy as np
 # LOAD DATA
 # ==============================
 
-df = pd.read_csv("data/superstore.csv", encoding='latin1')
+df = pd.read_csv("data/Superstore.csv", encoding='latin1')
 
 # ==============================
 # DATE CONVERSION

@@ -1,7 +1,7 @@
 import pandas as pd
 
 # Load dataset
-df = pd.read_csv("data/superstore.csv", encoding='latin1')
+df = pd.read_csv("data/Superstore.csv", encoding='latin1')
 
 # ==============================
 # BASIC INFORMATION

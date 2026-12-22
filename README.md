@@ -1,83 +1,54 @@
-# 🚀 AI Business Intelligence Copilot
+# AI Business Intelligence Copilot
 
-An AI-powered Business Intelligence Dashboard built using Streamlit, Python, Plotly, and Machine Learning.
+[![tests](https://github.com/Shubhi-glitch/AI-Business-Intelligence-Copilot/actions/workflows/tests.yml/badge.svg)](https://github.com/Shubhi-glitch/AI-Business-Intelligence-Copilot/actions/workflows/tests.yml)
 
-This project helps businesses analyze sales, profit, customer trends, forecasting, and generate AI-driven insights interactively.
+A Streamlit dashboard that turns four years of retail orders into KPIs, trends and a sales forecast that reports its own error.
 
----
+![Dashboard](screenshots/ss1.png)
 
-# 📌 Features
+## What the data says
 
-## 📊 Interactive Dashboard
-- KPI Cards
-- Sales Analytics
-- Profit Analytics
-- Monthly Trends
-- Top Sub-Categories
+From the Superstore sample dataset, January 2014 to December 2017:
 
-## 🎯 Smart Filters
-- Region Filter
-- Category Filter
+- **$2.30M** in sales and **$286K** profit, from 5,009 orders and 793 customers
+- Technology sells the most ($836K). The West makes the most profit ($108K)
+- Central makes the least profit ($40K), well under half of the West
 
-## 🤖 AI Business Insights
-- Highest Sales Category
-- Most Profitable Region
-- Monthly Growth Insights
+## Forecast
 
-## 💬 Chat With Your Data
-Ask questions like:
-- Total Sales
-- Total Profit
-- Top Category
-- Top Region
-- Highest Sales Month
+The model is a linear trend plus a seasonal effect for each calendar month. It was checked on the last 6 months, which it did not see during training:
 
-## 🔮 Sales Forecasting
-- Predict next 6 months sales
-- Machine Learning forecasting using Linear Regression
+| Method | Error* |
+|---|---|
+| Straight-line trend (first version) | 32% |
+| Repeat the same month last year | 26% |
+| **Trend + season (current)** | **18%** |
 
-## 📥 Download Reports
-- Export filtered data as CSV
+<sub>*Total absolute error divided by total sales, July to December 2017.</sub>
 
----
+This is one test period of six months, so read it as a sanity check and not a guarantee.
 
-# 🛠️ Tech Stack
+![Forecast](screenshots/forecast.png)
 
-- Python
-- Streamlit
-- Pandas
-- Plotly
-- Scikit-learn
-- NumPy
+## Features
 
----
+- Filter everything by region and category
+- KPI cards, monthly trend, top sub-categories
+- Keyword-based questions, such as "total profit" or "top region"
+- Download the filtered data as CSV
 
-# 📂 Project Structure
-
-AI-Business-Intelligence-Copilot/
-
-├── frontend/
-│   ├── app.py
-│   └── style.css
-│
-├── notebooks/
-│   ├── eda.py
-│   └── forecast.py
-│
-├── data/
-│   └── superstore.csv
-│
-├── screenshots/
-│
-├── requirements.txt
-│
-└── README.md
-
----
-
-# ▶️ Run Locally
-
-## Clone Repository
+## Run it
 
 ```bash
-git clone YOUR_GITHUB_LINK
+git clone https://github.com/Shubhi-glitch/AI-Business-Intelligence-Copilot.git
+cd AI-Business-Intelligence-Copilot
+pip install -r requirements.txt
+streamlit run frontend/app.py
+```
+
+Tests: `pip install -r requirements-dev.txt && python -m pytest`
+
+## Next
+
+- Let an LLM turn free-form questions into queries, in place of keywords
+- Test the forecast over several periods
